@@ -1,13 +1,20 @@
-# A test file that runs on its own: bqn alone_test.bqn. One test fails on purpose
+# A test file that runs on its own: bqn alone_test.bqn. Two tests fail on purpose
 ⟨RunSuite, Report⟩ ← •Import "../unittest.bqn"
 
 •Out Report RunSuite ⟨
   {
     description ⇐ "right"
-    Test ⇐ {𝕊 ·: 4 ≡ 2+2}
+    expected ⇐ 4
+    Test ⇐ {𝕊 ·: 2+2}
   }
   {
     description ⇐ "wrong"
-    Test ⇐ {𝕊 ·: 5 ≡ 2+2}
+    expected ⇐ 5
+    Test ⇐ {𝕊 ·: 2+2}
+  }
+  {
+    description ⇐ "error"
+    error ⇐ "error2"
+    Test ⇐ {𝕊 ·: "error" ! 0}
   }
 ⟩

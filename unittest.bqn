@@ -1,11 +1,12 @@
 # Minimal unit tests, in the style of J. To run them: bqn unittest.bqn name_test.bqn
-# To run the ignored tests too: bqn unittest.bqn --all name_test.bqn
-#
+# To run the ignored tests as well: bqn unittest.bqn --all name_test.bqn
+# This version only checks equality
+
 # A test file ends with a list of tests. 
 # A test is a namespace with the fields
 #   description   a string
-#   Test          a function that gives 1 if the solution is right, such as: 4 ≡ Square 3
-#                 For several conditions, a list: the report shows which of them are 0
+#   Test          a function that calls the solution, such as {𝕊 ·: Square 3}
+#   expected      optional: the value that Test has to give
 #   error         optional: the message of the error that Test has to give
 #   ignore        optional: 0 runs the test, anything else skips it
 
@@ -46,10 +47,12 @@ RunTest ← {
   all 𝕊 test:
   Conditions ← {𝕊 ·: AllOnes test.Test @}⎊{𝕊 ·: Error •CurrentError @}
   Throws     ← {𝕊 ·: test.error Fail test.Test @}⎊{𝕊 ·: test.error Compare •CurrentError @}
+  Matches    ← {𝕊 ·: test.expected Compare test.Test @}⎊{𝕊 ·: Error •CurrentError @}
   ignore     ← {0≢𝕩.ignore}⎊0 test
   outcome    ← {
-    ignore>all                 ? ignored  ;
-    {𝕩 •ns.Has "error"}⎊0 test ? Throws @ ;
+    ignore>all                    ? ignored ;
+    {𝕩 •ns.Has "error"}⎊0 test    ? Throws @ ;
+    {𝕩 •ns.Has "expected"}⎊0 test ? Matches @ ;
     Conditions @
   }
   ⟨{𝕩.description}⎊"no description" test, outcome⟩

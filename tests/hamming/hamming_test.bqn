@@ -3,25 +3,30 @@
 ⟨
   {
     description ⇐ "empty strands"
-    Test ⇐ {𝕊 ·: 0 ≡ "" Distance ""}
+    expected ⇐ 0
+    Test ⇐ {𝕊 ·: "" Distance ""}
   }
   {
     description ⇐ "single letter identical strands"
-    Test ⇐ {𝕊 ·: 0 ≡ "A" Distance "A"}
+    expected ⇐ 0
+    Test ⇐ {𝕊 ·: "A" Distance "A"}
   }
   {
     description ⇐ "single letter different strands"
-    Test ⇐ {𝕊 ·: 1 ≡ "G" Distance "T"}
+    expected ⇐ 1
+    Test ⇐ {𝕊 ·: "G" Distance "T"}
   }
   {
     description ⇐ "long identical strands"
     args ⇐ {strand1 ⇐ "GGACTGAAATCTG", strand2 ⇐ "GGACTGAAATCTG"}
-    Test ⇐ {𝕊 ·: 0 ≡ args.strand1 Distance args.strand2}
+    expected ⇐ 0
+    Test ⇐ {𝕊 ·: args.strand1 Distance args.strand2}
   }
   {
     description ⇐ "long different strands"
     args ⇐ {strand1 ⇐ "GGACGGATTCTG", strand2 ⇐ "AGGACGGATTCT"}
-    Test ⇐ {𝕊 ·: 9 ≡ args.strand1 Distance args.strand2}
+    expected ⇐ 9
+    Test ⇐ {𝕊 ·: args.strand1 Distance args.strand2}
   }
   {
     description ⇐ "disallow first strand longer"

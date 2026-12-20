@@ -3,14 +3,17 @@
 ⟨
   {
     description ⇐ "no name given"
-    Test ⇐ {𝕊 ·: "One for you, one for me." ≡ Two_fer @}
+    expected ⇐ "One for you, one for me."
+    Test ⇐ {𝕊 ·: Two_fer @}
   }
   {
     description ⇐ "a name given"
-    Test ⇐ {𝕊 ·: "One for Alice, one for me." ≡ Two_fer "Alice"}
+    expected ⇐ "One for Alice, one for me."
+    Test ⇐ {𝕊 ·: Two_fer "Alice"}
   }
   {
     description ⇐ "another name given"
-    Test ⇐ {𝕊 ·: "One for Bob, one for me." ≡ Two_fer "Bob"}
+    expected ⇐ "One for Bob, one for me."
+    Test ⇐ {𝕊 ·: Two_fer "Bob"}
   }
 ⟩
