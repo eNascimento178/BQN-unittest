@@ -1,7 +1,7 @@
 # Minimal unit tests, in the style of F#. To run them: bqn unittest.bqn name_test.bqn
 # To run the ignored tests too: bqn unittest.bqn --all name_test.bqn
 #
-# A test file ends with a list of tests.
+# A test file exports a list of tests: suite ⇐ ⟨…⟩
 # A test is a namespace with the fields
 #   description   a string
 #   Test          a function that gives an outcome, from one of the checks in assert:
@@ -80,7 +80,7 @@ RunSuite ← {
   𝕊 suite: 0 𝕊 suite ;
   all 𝕊 suite:
   "no tests found" ! 0<≠⥊suite
-  "a test file has to end with a list of tests" ! ∧´6=•Type¨⥊suite     # 6: namespace
+  "a suite has to be a list of tests" ! ∧´6=•Type¨⥊suite     # 6: namespace
   all⊸RunTest¨⥊suite
 }
 
@@ -105,9 +105,10 @@ Main ← {𝕊 args:
   paths   ← "--all"⊸≢¨⊸/args
   "usage: bqn unittest.bqn [--all] path" ! 1=≠paths
   path    ← ⊑paths
-  suite   ← •Import {'/'=⊑path ? path ; •wdpath∾"/"∾path}
+  file    ← •Import {'/'=⊑path ? path ; •wdpath∾"/"∾path}
+  "a test file has to export its suite: suite ⇐ ⟨…⟩" ! {𝕩 •ns.Has "suite"}⎊0 file
   all     ← 1<≠args
-  results ← all RunSuite suite
+  results ← all RunSuite file.suite
   •Out Report results
   •Exit ∨´{𝕊 description‿outcome: ∨´(⊑outcome)⊸≡¨"fail"‿"error"}¨results
 }
