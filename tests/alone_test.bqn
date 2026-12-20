@@ -1,7 +1,7 @@
 # A test file that runs on its own: bqn alone_test.bqn. One test fails on purpose
-⟨RunTests⟩ ← •Import "../unittest.bqn"
+⟨RunSuite, Report⟩ ← •Import "../unittest.bqn"
 
-RunTests ⟨
+•Out Report RunSuite ⟨
   {
     description ⇐ "right"
     Test ⇐ {𝕊 ·: 4 ≡ 2+2}
