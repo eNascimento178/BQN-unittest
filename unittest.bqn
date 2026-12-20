@@ -14,8 +14,12 @@
 
 # ---- Helpers ----
 
-Repr ← •Repr⎊•Fmt                       # •Repr gives an error on functions and namespaces
-Text ← {∧´2=•Type¨⥊𝕩 ? ⥊𝕩 ; Repr 𝕩}     # `!` accepts any value as its message
+lf       ← @+10
+TextRepr ← •Repr⎊•Fmt                   # •Repr gives an error on functions and namespaces
+Text     ← {∧´2=•Type¨⥊𝕩 ? ⥊𝕩 ; TextRepr 𝕩} # `!` accepts any value as its message
+
+# A value as •Fmt draws it, below the current line and indented
+GridRepr ← {𝕊 value: ∾{𝕩=lf ? lf∾"    " ; ⋈𝕩}¨lf∾•Fmt value}
 
 # ---- Domain ----
 
@@ -33,7 +37,8 @@ Error   ← {𝕊 message: "error"‿message}
 Describe ← {
   𝕊 ⟨"pass"⟩: "pass"‿"" ;
   𝕊 ⟨"ignored"⟩: "ignored"‿"" ;
-  𝕊 "fail"‿expected‿got: "fail"‿(∾⟨"expected ",Repr expected,", got ",Repr got⟩) ;
+  𝕊 "fail"‿expected‿got: expected ∨○(1<=) got ? "fail"‿(∾⟨"expected",GridRepr expected,lf,"  got",GridRepr got⟩) ;
+  𝕊 "fail"‿expected‿got: "fail"‿(∾⟨"expected ",TextRepr expected,", got ",TextRepr got⟩) ;
   𝕊 "error"‿message: "error"‿(Text message)
 }
 
@@ -48,7 +53,7 @@ assert ← {
   _shouldEqualWithin ⇐ {
     expected tolerance _𝕣 got:
     Close ← {𝕨≡○≢𝕩 ? ∧´⥊tolerance≥|𝕨-𝕩 ; 0}⎊0     # something that is not a number is not close
-    {expected Close got ? pass ; (∾⟨Repr expected," ± ",Repr tolerance⟩) Fail got}
+    {expected Close got ? pass ; (∾⟨TextRepr expected," ± ",TextRepr tolerance⟩) Fail got}
   }
 
   # F assert._shouldFailWith_ message x, or w F assert._shouldFailWith_ message x:
@@ -86,7 +91,6 @@ RunSuite ← {
 
 # Results -> text: one line for each test and one for each message, and the totals
 Report ← {𝕊 results:
-  lf      ← @+10
   width   ← 3+⌈´≠∘⊑¨results
   lines   ← {𝕊 description‿outcome:
     status‿message ← Describe outcome

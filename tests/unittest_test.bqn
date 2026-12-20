@@ -97,6 +97,21 @@ suite ⇐ ⟨
     Test ⇐ {𝕊 ·: RunSuite assert._shouldFailWith_ "a suite has to be a list of tests" "abc"}
   }
   {
+    description ⇐ "Report shows a table in several lines"
+    expected ⇐ ∾(∾⟜(@+10))¨⟨
+      "a ... fail"
+      "  expected"
+      "    ┌─     "
+      "    ╵ 0 1  "
+      "      2 3  "
+      "          ┘"
+      "  got"
+      "    5"
+      "0 pass, 1 fail, 0 error, 0 ignored"
+    ⟩
+    Test ⇐ {𝕊 ·: expected assert.ShouldEqual Report ⟨"a"‿("fail"‿(2‿2⥊↕4)‿5)⟩}
+  }
+  {
     description ⇐ "Report shows every outcome"
     expected ⇐ ∾(∾⟜(@+10))¨⟨
       "a ... pass", "b ... fail", "  expected 1, got 2", "c ... error", "  oops", "d ... ignored"
