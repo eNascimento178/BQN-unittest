@@ -1,0 +1,38 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CBQN_COMMIT: bce2dbafd8cc6c0e2197b2dc713e4bca37358141
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache CBQN
+        id: cbqn
+        uses: actions/cache@v4
+        with:
+          path: ~/cbqn/BQN
+          key: cbqn-${{ runner.os }}-${{ env.CBQN_COMMIT }}
+
+      - name: Build CBQN
+        if: steps.cbqn.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang make libffi-dev
+          git clone https://github.com/dzaima/CBQN.git ~/cbqn
+          cd ~/cbqn
+          git checkout "$CBQN_COMMIT"
+          make
+
+      - name: Run the tests
+        run: sh tests/run.sh ~/cbqn/BQN
