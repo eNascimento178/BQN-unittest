@@ -1,33 +1,31 @@
-# Minimal unit tests, in the style of J. To run them: bqn unittest.bqn name_test.bqn
+# Minimal unit tests, in the style of F#. To run them: bqn unittest.bqn name_test.bqn
 #
-# A test file ends with a list of tests. 
+# A test file ends with a list of tests.
 # A test is a namespace with the fields
 #   description   a string
-#   Test          a function that gives 1 if the solution is right, such as: 4 ≡ Square 3
-#                 For several conditions, a list: the report shows which of them are 0
-#   error         optional: the message of the error that Test has to give
-#   ignore        optional: 1 to skip the test
+#   Test          a function that gives an outcome, from one of the checks in assert:
+#                 4 assert.ShouldEqual Square 3
+#   ignore        optional: 1 to skip the test, 0 to run it. Anything else is an error
 
-# TODO ⟨RunTests⟩       ⇐           # for a test file that runs on its own
-⟨RunTest, Report⟩⇐           # for unittest_test.bqn
+⟨assert, RunTests⟩⇐          # for the test files
+⟨RunTest, Report⟩ ⇐           # for tests/unittest_test.bqn
 
-# The outcome of a test made to woek like a poor man's DU (Describe refuses anything else)
-# | pass         Test run, comparison returns 1
-# | fail         Test run, comparison returns 0
-# | ignored      Test did not run, because of ignore flag
-# | error        Test did not run for any other reason, eg the solution thown an error
+# ---- Helpers ----
+
+Repr ← •Repr⎊•Fmt                       # •Repr gives an error on functions and namespaces
+Text ← {∧´2=•Type¨⥊𝕩 ? ⥊𝕩 ; Repr 𝕩}     # `!` accepts any value as its message
+
+# ---- Domain ----
+
+# The outcome of a test, made to work like a poor man's DU (Describe refuses anything else)
+# | pass         Test ran, and the check was right
+# | fail         Test ran, and the check was wrong
+# | ignored      Test did not run, because of the ignore flag
+# | error        Test did not give an outcome, eg the solution threw an error
 pass    ← ⟨"pass"⟩
 ignored ← ⟨"ignored"⟩
 Fail    ← {expected 𝕊 got: "fail"‿expected‿got}
 Error   ← {𝕊 message: "error"‿message}
-
-Repr ← •Repr⎊•Fmt            # •Repr gives an error on functions and namespaces
-Text ← {∧´2=•Type¨⥊𝕩 ? ⥊𝕩 ; Repr 𝕩}     # `!` accepts any value as its message
-Compare ← {𝕨≡𝕩 ? pass ; 𝕨 Fail 𝕩}
-
-# All the conditions have to be 1, and there has to be at least one
-AllOnes ← {0=≠⥊𝕩 ? 1 Fail 𝕩 ; (𝕩=𝕩) Compare 𝕩}
-
 
 # Outcome -> status‿message
 Describe ← {
@@ -37,16 +35,38 @@ Describe ← {
   𝕊 "error"‿message: "error"‿(Text message)
 }
 
+# ---- Assert ----
 
+# The checks. Each gives an outcome. The expected value is on the left
+assert ← {
+  # expected assert.ShouldEqual F x
+  ShouldEqual ⇐ {𝕨≡𝕩 ? pass ; 𝕨 Fail 𝕩}
+
+  # expected tolerance assert._shouldEqualWithin F x, for numbers or arrays of numbers
+  _shouldEqualWithin ⇐ {
+    expected tolerance _𝕣 got:
+    Close ← {𝕨≡○≢𝕩 ? ∧´⥊tolerance≥|𝕨-𝕩 ; 0}⎊0     # something that is not a number is not close
+    {expected Close got ? pass ; (∾⟨Repr expected," ± ",Repr tolerance⟩) Fail got}
+  }
+
+  # F assert._shouldFailWith_ message x, or w F assert._shouldFailWith_ message x:
+  _shouldFailWith_ ⇐ {
+    message ← 𝕘
+    𝕨 (message Fail 𝔽)⎊{message ShouldEqual •CurrentError 𝕩} 𝕩
+  }
+}
+
+# ---- Run ----
 
 # Test -> description‿outcome
 RunTest ← {𝕊 test:
-  Conditions ← {𝕊 ·: AllOnes test.Test @}⎊{𝕊 ·: Error •CurrentError @}
-  Throws     ← {𝕊 ·: test.error Fail test.Test @}⎊{𝕊 ·: test.error Compare •CurrentError @}
-  outcome    ← {
-    {0≢𝕩.ignore}⎊0 test        ? ignored  ;
-    {𝕩 •ns.Has "error"}⎊0 test ? Throws @ ;
-    Conditions @
+  Run     ← {𝕊 ·: test.Test @}⎊{𝕊 ·: Error •CurrentError @}
+  Valid   ← {Describe 𝕩 ⋄ 𝕩}⎊(Error "Test has to give an outcome, from one of the checks in assert")
+  ignore  ← {𝕩.ignore}⎊0 test
+  outcome ← {
+    ignore≡1 ? ignored ;
+    ignore≢0 ? Error "ignore has to be a boolean value" ;
+    Valid Run @
   }
   ⟨{𝕩.description}⎊"no description" test, outcome⟩
 }
@@ -66,7 +86,7 @@ Report ← {𝕊 results:
 
 # Shows the report and exits, with 1 if a test gives fail or error
 RunTests ← {𝕊 suite:
-  "there are no tests" ! 0<≠⥊suite
+  "no tests found" ! 0<≠⥊suite
   results ← RunTest¨⥊suite
   •Out Report results
   •Exit ∨´{𝕊 description‿outcome: ∨´(⊑outcome)⊸≡¨"fail"‿"error"}¨results
