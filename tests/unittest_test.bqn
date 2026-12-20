@@ -1,5 +1,5 @@
 # Tests of the framework itself: bqn unittest.bqn tests/unittest_test.bqn
-⟨assert, RunTest, Report⟩ ← •Import "../unittest.bqn"
+⟨assert, RunTest, RunSuite, Report⟩ ← •Import "../unittest.bqn"
 
 pass ← ⟨"pass"⟩
 Half ← {"not an even number" ! 0=2|𝕩 ⋄ 𝕩÷2}
@@ -59,6 +59,14 @@ Outcome ← {1⊑RunTest 𝕩}
     Test ⇐ {𝕊 ·: ⟨"ignored"⟩ assert.ShouldEqual Outcome {description⇐"", ignore⇐1, Test⇐{𝕊 ·: ! 0}}}
   }
   {
+    description ⇐ "with 1 on the left, RunTest runs an ignored test"
+    Test ⇐ {𝕊 ·: ""‿pass assert.ShouldEqual 1 RunTest {description⇐"", ignore⇐1, Test⇐{𝕊 ·: 1 assert.ShouldEqual 1}}}
+  }
+  {
+    description ⇐ "with 1 on the left, RunTest still refuses any other ignore"
+    Test ⇐ {𝕊 ·: "error" assert.ShouldEqual ⊑1⊑1 RunTest {description⇐"", ignore⇐2, Test⇐{𝕊 ·: 1 assert.ShouldEqual 1}}}
+  }
+  {
     description ⇐ "ignore 0 runs the test"
     Test ⇐ {𝕊 ·: pass assert.ShouldEqual Outcome {description⇐"", ignore⇐0, Test⇐{𝕊 ·: 1 assert.ShouldEqual 1}}}
   }
@@ -66,6 +74,27 @@ Outcome ← {1⊑RunTest 𝕩}
     description ⇐ "any other ignore gives error"
     Run ← {𝕊 value: ⊑Outcome {description⇐"", ignore⇐value, Test⇐{𝕊 ·: 1 assert.ShouldEqual 1}}}
     Test ⇐ {𝕊 ·: ⟨"error","error"⟩ assert.ShouldEqual Run¨2‿"yes"}
+  }
+  {
+    description ⇐ "RunSuite gives the results of every test"
+    suite ⇐ ⟨
+      {description⇐"a", Test⇐{𝕊 ·: 1 assert.ShouldEqual 2}}
+      {description⇐"b", ignore⇐1, Test⇐{𝕊 ·: 1 assert.ShouldEqual 1}}
+    ⟩
+    Test ⇐ {𝕊 ·: ⟨"a"‿("fail"‿1‿2), "b"‿⟨"ignored"⟩⟩ assert.ShouldEqual RunSuite suite}
+  }
+  {
+    description ⇐ "with 1 on the left, RunSuite runs the ignored tests"
+    suite ⇐ ⟨{description⇐"b", ignore⇐1, Test⇐{𝕊 ·: 1 assert.ShouldEqual 1}}⟩
+    Test ⇐ {𝕊 ·: ⟨"b"‿pass⟩ assert.ShouldEqual 1 RunSuite suite}
+  }
+  {
+    description ⇐ "RunSuite refuses an empty list"
+    Test ⇐ {𝕊 ·: RunSuite assert._shouldFailWith_ "no tests found" ⟨⟩}
+  }
+  {
+    description ⇐ "RunSuite refuses something that is not a list of tests"
+    Test ⇐ {𝕊 ·: RunSuite assert._shouldFailWith_ "a test file has to end with a list of tests" "abc"}
   }
   {
     description ⇐ "Report shows every outcome"

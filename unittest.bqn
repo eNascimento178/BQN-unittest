@@ -1,4 +1,5 @@
 # Minimal unit tests, in the style of F#. To run them: bqn unittest.bqn name_test.bqn
+# To run the ignored tests too: bqn unittest.bqn --all name_test.bqn
 #
 # A test file ends with a list of tests.
 # A test is a namespace with the fields
@@ -7,8 +8,9 @@
 #                 4 assert.ShouldEqual Square 3
 #   ignore        optional: 1 to skip the test, 0 to run it. Anything else is an error
 
-⟨assert, RunTests⟩⇐          # for the test files
-⟨RunTest, Report⟩ ⇐           # for tests/unittest_test.bqn
+⟨assert⟩ ⇐                             # for the test files
+⟨RunSuite, Report⟩ ⇐                   # to run the tests from BQN code
+⟨RunTest⟩ ⇐                            # for tests/unittest_test.bqn
 
 # ---- Helpers ----
 
@@ -58,17 +60,28 @@ assert ← {
 
 # ---- Run ----
 
-# Test -> description‿outcome
-RunTest ← {𝕊 test:
+# Test -> description‿outcome. With 1 as 𝕨, it runs the test even if it has the ignore flag
+RunTest ← {
+  𝕊 test: 0 𝕊 test ;
+  all 𝕊 test:
   Run     ← {𝕊 ·: test.Test @}⎊{𝕊 ·: Error •CurrentError @}
   Valid   ← {Describe 𝕩 ⋄ 𝕩}⎊(Error "Test has to give an outcome, from one of the checks in assert")
   ignore  ← {𝕩.ignore}⎊0 test
   outcome ← {
-    ignore≡1 ? ignored ;
-    ignore≢0 ? Error "ignore has to be a boolean value" ;
+    ¬∨´ignore⊸≡¨0‿1 ? Error "ignore has to be a boolean value" ;
+    ignore>all       ? ignored ;
     Valid Run @
   }
   ⟨{𝕩.description}⎊"no description" test, outcome⟩
+}
+
+# List of tests -> results: a list of description‿outcome. With 1 as 𝕨, it runs the ignored tests too
+RunSuite ← {
+  𝕊 suite: 0 𝕊 suite ;
+  all 𝕊 suite:
+  "no tests found" ! 0<≠⥊suite
+  "a test file has to end with a list of tests" ! ∧´6=•Type¨⥊suite     # 6: namespace
+  all⊸RunTest¨⥊suite
 }
 
 # Results -> text: one line for each test and one for each message, and the totals
@@ -84,18 +97,19 @@ Report ← {𝕊 results:
   ∾lines∾⟨Count "pass",", ",Count "fail",", ",Count "error",", ",Count "ignored",lf⟩
 }
 
+# ---- Main ----
+
+# bqn unittest.bqn [--all] path. The path is relative to the current directory
 # Shows the report and exits, with 1 if a test gives fail or error
-RunTests ← {𝕊 suite:
-  "no tests found" ! 0<≠⥊suite
-  results ← RunTest¨⥊suite
+Main ← {𝕊 args:
+  paths   ← "--all"⊸≢¨⊸/args
+  "usage: bqn unittest.bqn [--all] path" ! 1=≠paths
+  path    ← ⊑paths
+  suite   ← •Import {'/'=⊑path ? path ; •wdpath∾"/"∾path}
+  all     ← 1<≠args
+  results ← all RunSuite suite
   •Out Report results
   •Exit ∨´{𝕊 description‿outcome: ∨´(⊑outcome)⊸≡¨"fail"‿"error"}¨results
 }
 
-# bqn unittest.bqn path. The path is relative to the current directory
-{
-  0=≠•args ? @ ;
-  "usage: bqn unittest.bqn path" ! 1=≠•args
-  path ← ⊑•args
-  RunTests •Import {'/'=⊑path ? path ; •wdpath∾"/"∾path}
-}
+Main⍟(0<≠) •args     # there are no arguments when a test file imports this one
