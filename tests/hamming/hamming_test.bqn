@@ -1,7 +1,7 @@
 ⟨assert⟩ ← •Import "../../unittest.bqn"
 ⟨Distance⟩ ← •Import "hamming.bqn"
 
-⟨
+suite ⇐ ⟨
   {
     description ⇐ "empty strands"
     Test ⇐ {𝕊 ·: 0 assert.ShouldEqual "" Distance ""}

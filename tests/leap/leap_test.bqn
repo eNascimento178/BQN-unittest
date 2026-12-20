@@ -1,7 +1,7 @@
 ⟨assert⟩ ← •Import "../../unittest.bqn"
 ⟨Leap_year⟩ ← •Import "leap.bqn"
 
-⟨
+suite ⇐ ⟨
   {
     description ⇐ "year not divisible by 4 in common year"
     Test ⇐ {𝕊 ·: 0 assert.ShouldEqual Leap_year 2015}

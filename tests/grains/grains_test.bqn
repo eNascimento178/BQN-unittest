@@ -1,7 +1,7 @@
 ⟨assert⟩ ← •Import "../../unittest.bqn"
 ⟨Square, Total⟩ ← •Import "grains.bqn"
 
-⟨
+suite ⇐ ⟨
   {
     description ⇐ "grains on square 1"
     Test ⇐ {𝕊 ·: 1 assert.ShouldEqual Square 1}

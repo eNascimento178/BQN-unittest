@@ -4,7 +4,7 @@
 IsScore ← {(3≤𝕩)∧𝕩≤18}
 Abilities ← {𝕊 c: ⟨c.strength, c.dexterity, c.constitution, c.intelligence, c.wisdom, c.charisma⟩}
 
-⟨
+suite ⇐ ⟨
   {
     description ⇐ "ability modifier for score 3 is -4"
     Test ⇐ {𝕊 ·: ¯4 assert.ShouldEqual Modifier 3}

@@ -5,7 +5,7 @@ pass ← ⟨"pass"⟩
 Half ← {"not an even number" ! 0=2|𝕩 ⋄ 𝕩÷2}
 Outcome ← {1⊑RunTest 𝕩}
 
-⟨
+suite ⇐ ⟨
   {
     description ⇐ "ShouldEqual gives pass"
     Test ⇐ {𝕊 ·: pass assert.ShouldEqual 4 assert.ShouldEqual 2+2}
@@ -94,7 +94,7 @@ Outcome ← {1⊑RunTest 𝕩}
   }
   {
     description ⇐ "RunSuite refuses something that is not a list of tests"
-    Test ⇐ {𝕊 ·: RunSuite assert._shouldFailWith_ "a test file has to end with a list of tests" "abc"}
+    Test ⇐ {𝕊 ·: RunSuite assert._shouldFailWith_ "a suite has to be a list of tests" "abc"}
   }
   {
     description ⇐ "Report shows every outcome"

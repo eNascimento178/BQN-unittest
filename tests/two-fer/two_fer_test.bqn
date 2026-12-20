@@ -1,7 +1,7 @@
 ⟨assert⟩ ← •Import "../../unittest.bqn"
 ⟨Two_fer⟩ ← •Import "two_fer.bqn"
 
-⟨
+suite ⇐ ⟨
   {
     description ⇐ "no name given"
     Test ⇐ {𝕊 ·: "One for you, one for me." assert.ShouldEqual Two_fer @}
