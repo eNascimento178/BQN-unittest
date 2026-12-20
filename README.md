@@ -12,6 +12,24 @@ bqn unittest.bqn --all tests/grains/grains_test.bqn       # runs the ignored tes
 
 The exit code is 1 if a test gives `fail` or `error`.
 
+If the expected value or the result is a table, the report shows both as `•Fmt` does:
+
+```
+tick ... fail
+  expected
+    ┌─     
+    ╵ 0 1  
+      1 0  
+          ┘
+  got
+    ┌─     
+    ╵ 0 1  
+      0 0  
+          ┘
+```
+
+`sh tests/run.sh` runs all the tests of this repository.
+
 A test file exports a list of tests, with the name `suite`. `Test` gives an outcome, from one of the checks in `assert`:
 
 ```
